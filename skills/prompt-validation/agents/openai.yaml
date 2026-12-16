@@ -1,0 +1,4 @@
+interface:
+  display_name: "提示词验证"
+  short_description: "三人协作分析失败原因、修改提示词，再用同题对照验证决策改善"
+  default_prompt: "用 $prompt-validation 分析失败记录，先检查数据和提示词，再做有依据的最小对照验证。"
