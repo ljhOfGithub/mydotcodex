@@ -1,0 +1,4 @@
+interface:
+  display_name: "跨轮次重跑比较"
+  short_description: "按完整实验组跨轮配对，保留全部成绩并核对达标条件"
+  default_prompt: "用 $cross-round-rerun 核对历史完整实验组，按我指定的条件跨轮比较并报告每组来源。"
