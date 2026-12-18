@@ -1,4 +1,4 @@
 interface:
   display_name: "测试集筛选得到好结果"
-  short_description: "严格保持原题集类别比例，核查按成绩选题对总体和分层排序的影响"
-  default_prompt: "使用 $test-subset-audit 严格保持各类别原始比例，比较全量与按成绩事后筛选的子集，列出所有方法和排除题号。"
+  short_description: "核查事后筛选偏差，可选保持原始类别比例和要求各类内部排序"
+  default_prompt: "使用 $test-subset-audit 按指定条件比较全量与按成绩事后筛选的子集，列出所有方法和排除题号。"

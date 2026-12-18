@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 
-def check(groups, gap, expected):
+def check(groups, gap, expected, flags=('--proportional',)):
     with tempfile.TemporaryDirectory() as t:
         src, out = Path(t)/'底表.csv', Path(t)/'结果'
         with src.open('w',encoding='utf-8-sig') as f:
@@ -16,7 +16,7 @@ def check(groups, gap, expected):
                 for i in range(n):
                     w.writerow(['',g,i,int(i>0),1,int(i==0),1])
         task=subprocess.run([sys.executable,Path(__file__).with_name('audit.py'),
-                             src,out,str(gap),'甲','乙'],capture_output=True,text=True)
+                             src,out,str(gap),'甲','乙',*flags],capture_output=True,text=True)
         if expected is None:
             assert task.returncode and '没有非空解' in task.stderr and not out.exists()
         else:
@@ -30,3 +30,6 @@ if __name__=='__main__':
     check([6,4,2],1,None)
     check([3,2],0,None)
     check([1,1],1,[1,1])
+    check([3,2],0,[3,1],())
+    check([3,2],0,[2,2],('--within-group',))
+    check([6,4,2],0,None,('--within-group','--proportional'))
