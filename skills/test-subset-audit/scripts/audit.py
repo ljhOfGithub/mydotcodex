@@ -32,23 +32,21 @@ def solve(cost):
         raise RuntimeError(z.message)
     return z.x>.5
 
+# 各层保留率与总体保留率完全相等，整数交叉相乘避免四舍五入。
+groups = sorted({r[1] for r in rows})
+layers = {g:np.array([r[1]==g for r in rows],dtype=int) for g in groups}
+for layer in list(layers.values())[:-1]:
+    constraints.append(LinearConstraint(n*layer-int(layer.sum()),0,0))
 mask = solve(-np.ones(n))
 if mask is None:
-    sys.exit('没有满足条件的非空子集')
+    sys.exit('严格等比例与指定排序下没有非空解，未放宽条件')
 size = int(mask.sum())
 constraints.append(LinearConstraint(np.ones(n),size,size))
-groups = sorted({r[1] for r in rows})
-if len(groups)==2:
-    signs = [1 if r[1]==groups[0] else -1 for r in rows]
-    for b in range(size%2,size+1,2):
-        constraints.append(LinearConstraint(signs,-b,b))
-        mask = solve(np.arange(n)/n)
-        if mask is not None:
-            break
-        constraints.pop()
-else:
-    mask = solve(np.arange(n)/n)
+mask = solve(np.arange(n)/n)
 assert mask.sum()==size and (diff@mask>=gap).all()
+counts = [(g,int(v.sum()),int(v@mask)) for g,v in layers.items()]
+if any(kept*n!=total*size for _,total,kept in counts):
+    raise ValueError('分组比例核验失败')
 out = Path(dest)
 out.mkdir(parents=True,exist_ok=False)
 with (out/'逐题.csv').open('w',encoding='utf-8-sig') as f:
@@ -64,3 +62,11 @@ with (out/'汇总.csv').open('w',encoding='utf-8-sig') as f:
             w.writerow([tag,m,f'{x.sum()}/{len(x)}',f'{x.mean():.2%}' if len(x) else '—',
                         f'{y.mean():.2f}' if len(x) else '—',
                         f'{y[x==1].mean():.2f}' if x.sum() else '—',' → '.join(order),gap])
+
+with (out/'类别核验.csv').open('w',encoding='utf-8-sig') as f:
+    w=csv.writer(f)
+    w.writerow(['按成绩事后筛选的类别','原题数','保留','排除','原占比','保留后占比','层内保留率',*names,'层内满足指定排序'])
+    for g,total,kept in counts:
+        scores = a[:,mask & layers[g].astype(bool)].sum(axis=1)
+        meets = all(v>=gap for v in np.diff(scores[[names.index(m) for m in order]]))
+        w.writerow([g,total,kept,total-kept,f'{total}/{n}',f'{kept}/{size}',f'{kept}/{total}',*scores,'是' if meets else '否'])
